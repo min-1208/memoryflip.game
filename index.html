@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>记忆翻牌小游戏</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    background:linear-gradient(135deg,#fff3e0,#ffe0b2,#fce4ec,#f3e5f5,#f8bbd0,#e1bee7,#fff9c4,#ffccbc,#f48fb1,#ce93d8,#fff3e0);
+    background-size:800% 800%;
+    animation:gradientMove 18s ease infinite;
+    padding:20px;min-height:100vh;
+    position:relative;overflow-x:hidden;
+}
+@keyframes gradientMove{
+    0%{background-position:0% 50%}
+    25%{background-position:50% 0%}
+    50%{background-position:100% 50%}
+    75%{background-position:50% 100%}
+    100%{background-position:0% 50%}
+}
+
+/* 飘浮装饰-更丰富 */
+body::before{
+    content:'🌸💕✨🎀💖🍀🌻🌈⭐🧸🍬🎈🦋🌷💝🍭🎵🌟🐱💫🪻💜🍇💗🧁🎆🦩';
+    position:fixed;inset:0;z-index:0;
+    font-size:30px;white-space:pre-wrap;
+    word-break:break-all;line-height:2.4;
+    opacity:0.12;pointer-events:none;
+    animation:floatUp 25s linear infinite;
+}
+@keyframes floatUp{
+    0%{transform:translateY(0)}
+    100%{transform:translateY(-80px)}
+}
+
+.wrap{max-width:650px;margin:0 auto;position:relative;z-index:1;}
+
+/* ===== 首页 ===== */
+.home{text-align:center;padding-top:50px;}
+.home h1{
+    font-size:56px;color:#e65100;margin-bottom:12px;
+    text-shadow:3px 3px 8px rgba(230,81,0,0.25);
+    letter-spacing:2px;
+}
+.home .sub{
+    font-size:22px;color:#bf360c;margin-bottom:35px;
+}
+.home .icon-row{
+    font-size:70px;margin-bottom:30px;
+    animation: bounce 1.5s infinite;
+    display:flex;justify-content:center;gap:12px;
+}
+@keyframes bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-18px)}
+}
+#btnStart{
+    padding:18px 70px;font-size:24px;
+    background:linear-gradient(135deg,#ff8a65,#ff6e40);
+    color:#fff;border:none;border-radius:50px;
+    cursor:pointer;box-shadow:0 6px 24px rgba(255,110,64,0.45);
+    transition:transform 0.2s,box-shadow 0.2s;
+    display:block;margin:0 auto 18px;
+}
+#btnStart:hover{
+    transform:scale(1.06);
+    box-shadow:0 10px 32px rgba(255,110,64,0.6);
+}
+
+/* 金币显示 */
+.coin-box{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,0.7);padding:8px 18px;
+    border-radius:25px;margin-bottom:18px;
+    font-size:18px;color:#e65100;font-weight:bold;
+    backdrop-filter:blur(6px);
+}
+
+/* 背景音乐选择区 - 一行 */
+.bgm-select{
+    margin:18px auto 0;
+    max-width:500px;
+    background:rgba(255,255,255,0.6);
+    border-radius:16px;padding:14px 18px;
+    backdrop-filter:blur(8px);
+    display:flex;align-items:center;justify-content:center;
+    gap:10px;flex-wrap:wrap;
+}
+.bgm-select .bgm-title{
+    color:#e65100;font-size:15px;font-weight:bold;white-space:nowrap;
+}
+.bgm-select .bgm-title::before{content:'🎵 ';}
+.bgm-options{display:flex;gap:8px;flex-wrap:wrap;}
+.bgm-btn{
+    padding:8px 14px;font-size:13px;
+    border:2px solid #ffcc80;border-radius:20px;
+    background:#fff;color:#e65100;
+    cursor:pointer;transition:all 0.25s;
+    font-weight:bold;
+}
+.bgm-btn:hover{
+    background:#fff3e0;border-color:#ff8a65;
+    transform:scale(1.04);
+}
+.bgm-btn.active{
+    background:linear-gradient(135deg,#ff8a65,#ff6e40);
+    color:#fff;border-color:transparent;
+    box-shadow:0 3px 10px rgba(255,110,64,0.35);
+}
+#btnMute{
+    padding:8px 14px;font-size:13px;
+    border:2px solid #bdbdbd;border-radius:20px;
+    background:#fff;color:#9e9e9e;
+    cursor:pointer;transition:all 0.25s;
+    font-weight:bold;
+}
+#btnMute.muted{background:#ef5350;color:#fff;border-color:transparent;}
+
+/* 皮肤商店入口 */
+.skin-shop{
+    margin:14px auto 0;
+    max-width:500px;
+    background:rgba(255,255,255,0.6);
+    border-radius:16px;padding:14px 18px;
+    backdrop-filter:blur(8px);
+}
+.skin-shop .skin-title{
+    color:#e65100;font-size:15px;font-weight:bold;margin-bottom:10px;
+}
+.skin-shop .skin-title::before{content:'🎨 ';}
+.skin-options{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.skin-btn{
+    padding:8px 14px;font-size:13px;
+    border:2px solid #ffcc80;border-radius:20px;
+    background:#fff;color:#e65100;
+    cursor:pointer;transition:all 0.25s;
+    font-weight:bold;
+}
+.skin-btn:hover{background:#fff3e0;border-color:#ff8a65;transform:scale(1.04);}
+.skin-btn.active{
+    background:linear-gradient(135deg,#ffb74d,#ff9800);
+    color:#fff;border-color:transparent;
+    box-shadow:0 3px 10px rgba(255,152,0,0.35);
+}
+.skin-btn.locked{
+    color:#bdbdbd;border-color:#e0e0e0;
+    cursor:not-allowed;background:#f5f5f5;
+}
+
+/* ===== 游戏玩法页 ===== */
+.rules{text-align:center;padding-top:35px;display:none;}
+.rules h2{color:#e65100;margin-bottom:25px;font-size:30px;}
+.rules-card{
+    background:rgba(255,255,255,0.75);
+    border-radius:20px;padding:30px 25px;
+    max-width:460px;margin:0 auto 25px;
+    text-align:left;
+    box-shadow:0 4px 20px rgba(230,81,0,0.12);
+    backdrop-filter:blur(6px);
+}
+.rules-card .step{
+    display:flex;align-items:flex-start;gap:12px;
+    margin-bottom:20px;
+}
+.rules-card .step:last-child{margin-bottom:0;}
+.rules-card .step .num{
+    width:34px;height:34px;min-width:34px;
+    background:linear-gradient(135deg,#ff8a65,#ff6e40);
+    color:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:bold;font-size:17px;
+}
+.rules-card .step .txt{color:#bf360c;font-size:16px;line-height:1.7;padding-top:4px;}
+.rules-card .step .txt b{color:#e65100;}
+#btnGoMenu{
+    padding:14px 50px;font-size:20px;
+    background:linear-gradient(135deg,#ff8a65,#ff6e40);
+    color:#fff;border:none;border-radius:50px;
+    cursor:pointer;box-shadow:0 6px 20px rgba(255,110,64,0.4);
+    transition:transform 0.2s,box-shadow 0.2s;
+}
+#btnGoMenu:hover{
+    transform:scale(1.05);
+    box-shadow:0 8px 28px rgba(255,110,64,0.6);
+}
+
+/* ===== 选难度页 ===== */
+.menu{text-align:center;margin:30px 0;display:none;position:relative;}
+.menu h2{color:#e65100;margin-bottom:30px;font-size:30px;}
+#btnBackHome{
+    position:absolute;top:0;right:0;
+    padding:6px 14px;border-radius:20px;border:0;
+    cursor:pointer;font-size:14px;font-weight:bold;
+    background:rgba(255,255,255,0.7);color:#e65100;
+}
+.menu .diff-group{margin-bottom:30px;}
+.menu .diff-group h3{color:#bf360c;margin-bottom:14px;font-size:20px;}
+.menu .diff-group button{
+    padding:12px 22px;margin:4px 6px;
+    font-size:15px;border:none;border-radius:10px;
+    cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;
+    box-shadow:0 4px 12px rgba(0,0,0,0.12);
+}
+.menu .diff-group button:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,0.18);}
+.lvl-easy{background:linear-gradient(135deg,#ffe0b2,#ffcc80);color:#e65100;}
+.lvl-normal{background:linear-gradient(135deg,#ffcc80,#ffa726);color:#fff;}
+.lvl-hard{background:linear-gradient(135deg,#ff7043,#e64a19);color:#fff;}
+
+/* ===== 游戏页 ===== */
+#gameBox{display:none;}
+.top{display:flex;justify-content:space-between;align-items:center;
+    color:#e65100;margin-bottom:10px;font-weight:bold;}
+.top .info{display:flex;gap:16px;}
+#back{
+    padding:5px 14px;border-radius:20px;border:0;cursor:pointer;
+    background:rgba(255,255,255,0.7);color:#e65100;font-weight:bold;
+}
+.box{display:grid;gap:10px;}
+.card{
+    aspect-ratio:1/1;background:#ffcc80;border-radius:12px;
+    position:relative;transform-style:preserve-3d;
+    transition:0.4s transform;cursor:pointer;
+    box-shadow:0 3px 10px rgba(230,81,0,0.18);
+}
+.card>div{
+    position:absolute;width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:30px;border-radius:12px;backface-visibility:hidden;
+}
+.front{
+    background:linear-gradient(135deg,#ffe0b2,#ffd54f);
+    border:3px solid #ffcc80;
+}
+.back{transform:rotateY(180deg);background:#fff8e1;border:3px solid #ffcc80;}
+.card.open{transform:rotateY(180deg);}
+
+/* 弹窗 */
+.pop{
+    display:none;position:fixed;inset:0;
+    background:rgba(230,81,0,0.3);
+    align-items:center;justify-content:center;z-index:100;
+}
+.pop>div{
+    background:linear-gradient(135deg,#fff,#fff3e0);
+    padding:35px 40px;border-radius:16px;text-align:center;
+    box-shadow:0 8px 30px rgba(230,81,0,0.25);
+    max-width:90vw;
+}
+.pop h3{color:#e65100;margin-bottom:10px;font-size:24px;}
+.pop p{color:#bf360c;margin-bottom:5px;}
+.pop button{
+    margin:6px;padding:8px 18px;cursor:pointer;
+    background:linear-gradient(135deg,#ff8a65,#ff6e40);
+    color:#fff;border:none;border-radius:20px;
+    font-size:14px;font-weight:bold;
+}
+.pop .btn-group{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+
+/* 失败弹窗 */
+.fail-pop h3{color:#c62828;}
+.fail-pop p{color:#b71c1c;}
+.fail-pop button{background:linear-gradient(135deg,#ef5350,#e53935);}
+
+/* 奖励弹窗 */
+.reward-pop .coin-big{font-size:48px;margin:10px 0;animation:coinSpin 0.6s ease;}
+@keyframes coinSpin{
+    0%{transform:scale(0) rotateY(0)}
+    100%{transform:scale(1) rotateY(360deg)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <!-- ===== 首页 ===== -->
+    <div class="home" id="homeBox">
+        <h1>🧠 记忆翻牌</h1>
+        <p class="sub">翻牌配对，挑战你的记忆力！</p>
+        <div class="icon-row">🃏🎈🧸</div>
+        <div class="coin-box">🪙 <span id="coinDisplay">0</span> 金币</div>
+        <button id="btnStart" onclick="goRules()">开始游戏</button>
+
+        <div class="bgm-select">
+            <span class="bgm-title">背景音乐</span>
+            <div class="bgm-options">
+                <button class="bgm-btn active" data-bgm="0" onclick="selectBGM(0,this)">🌸轻快</button>
+                <button class="bgm-btn" data-bgm="1" onclick="selectBGM(1,this)">🎹八音盒</button>
+                <button class="bgm-btn" data-bgm="2" onclick="selectBGM(2,this)">🌟星空</button>
+            </div>
+            <button id="btnMute" onclick="toggleMute()">🔇 关闭</button>
+        </div>
+
+        <div class="skin-shop">
+            <div class="skin-title">卡片皮肤</div>
+            <div class="skin-options">
+                <button class="skin-btn active" onclick="selectSkin(0,this)">🍎 水果(默认)</button>
+                <button class="skin-btn locked" onclick="selectSkin(1,this)">🐱 小动物 🪙3</button>
+                <button class="skin-btn locked" onclick="selectSkin(2,this)">🌷 花草树木 🪙3</button>
+                <button class="skin-btn locked" onclick="selectSkin(3,this)">🌈 天气 🪙3</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 游戏玩法页 ===== -->
+    <div class="rules" id="rulesBox">
+        <h2>📖 游戏玩法</h2>
+        <div class="rules-card">
+            <div class="step"><div class="num">1</div><div class="txt">点击卡牌将其<b>翻开</b>，看到背面图案</div></div>
+            <div class="step"><div class="num">2</div><div class="txt">记住每张牌的位置，<b>连续翻开两张</b>相同的牌配对</div></div>
+            <div class="step"><div class="num">3</div><div class="txt">每关有<b>步数限制</b>，在限制内完成即挑战成功！</div></div>
+            <div class="step"><div class="num">4</div><div class="txt">成功获得🪙金币，<b>3个金币</b>可解锁新皮肤！</div></div>
+        </div>
+        <button id="btnGoMenu" onclick="goMenu()">我知道了，选难度</button>
+    </div>
+
+    <!-- ===== 选难度页 ===== -->
+    <div class="menu" id="menuBox">
+        <button id="btnBackHome" onclick="goHome()">🏠 返回首页</button>
+        <h2>🎯 选择难度</h2>
+        <div class="diff-group">
+            <h3>🌸 简单 3×4</h3>
+            <button class="lvl-easy" onclick="startGame(4,3,1,40)">第1关 · 限40步</button>
+            <button class="lvl-easy" onclick="startGame(4,3,2,30)">第2关 · 限30步</button>
+            <button class="lvl-easy" onclick="startGame(4,3,3,20)">第3关 · 限20步</button>
+        </div>
+        <div class="diff-group">
+            <h3>🎵 标准 4×4</h3>
+            <button class="lvl-normal" onclick="startGame(4,4,1,50)">第1关 · 限50步</button>
+            <button class="lvl-normal" onclick="startGame(4,4,2,40)">第2关 · 限40步</button>
+            <button class="lvl-normal" onclick="startGame(4,4,3,30)">第3关 · 限30步</button>
+        </div>
+        <div class="diff-group">
+            <h3>🔥 困难 4×5</h3>
+            <button class="lvl-hard" onclick="startGame(5,4,1,60)">第1关 · 限60步</button>
+            <button class="lvl-hard" onclick="startGame(5,4,2,50)">第2关 · 限50步</button>
+            <button class="lvl-hard" onclick="startGame(5,4,3,40)">第3关 · 限40步</button>
+        </div>
+    </div>
+
+    <!-- ===== 游戏页 ===== -->
+    <div id="gameBox">
+        <div class="top">
+            <div class="info">
+                <span>🎯 第<span id="levelShow">1</span>关</span>
+                <span>配对剩余：<span id="sur"></span></span>
+                <span>步数：<span id="step">0</span> / <span id="maxStep">0</span></span>
+            </div>
+            <button id="back" onclick="backToMenu()">返回</button>
+        </div>
+        <div class="box" id="cardBox"></div>
+    </div>
+
+    <!-- ===== 通关弹窗 ===== -->
+    <div class="pop" id="winPop">
+        <div>
+            <h3 id="winTitle">🎉 恭喜通关！</h3>
+            <p>总步数：<span id="allStep"></span> / <span id="allMax"></span></p>
+            <p id="coinMsg"></p>
+            <div class="btn-group">
+                <button onclick="replay()">🔄 再来一次</button>
+                <button onclick="closePop()">🎯 选难度</button>
+                <button onclick="goHome()">🏠 返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 失败弹窗 ===== -->
+    <div class="pop fail-pop" id="failPop">
+        <div>
+            <h3>😢 挑战失败</h3>
+            <p>步数已用完，再试试吧！</p>
+            <p>步数限制：<span id="failMax"></span> 步</p>
+            <div class="btn-group">
+                <button onclick="replay()">🔄 再来一次</button>
+                <button onclick="closeFailPop()">🎯 选难度</button>
+                <button onclick="goHome()">🏠 返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 金币奖励弹窗 ===== -->
+    <div class="pop reward-pop" id="rewardPop">
+        <div>
+            <h3>🎉 获得金币！</h3>
+            <div class="coin-big">🪙 +1</div>
+            <p>当前金币：<span id="rewardCoin"></span></p>
+            <button onclick="closeReward()">太棒了！</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== 数据持久化 ==========
+function saveData(){localStorage.setItem('memGame',JSON.stringify({coins:coins,skin:currentSkin,unlocked:unlockedSkins}));}
+function loadData(){
+    try{
+        let d=JSON.parse(localStorage.getItem('memGame'));
+        if(d){coins=d.coins||0;currentSkin=d.skin||0;unlockedSkins=d.unlocked||[true,false,false,false];}
+    }catch(e){}
+}
+let coins=0,currentSkin=0,unlockedSkins=[true,false,false,false];
+loadData();
+
+// ========== 皮肤系统 ==========
+const skinSets=[
+    {name:'水果',icons:['🍌','🍉','🍒','🥥','🍍','🍓','🍑','🥝','🍎','🍐','🍊','🍇','🥭','🍈','🫐','🍋','🥑','🍏','🥜','🌰']},
+    {name:'小动物',icons:['🐱','🐶','🐰','🐼','🐨','🐸','🐵','🐤','🦊','🐻','🐧','🐮','🐷','🐙','🦁','🐯','🐭','🐹','🐔','🦄']},
+    {name:'花草树木',icons:['🌻','🌹','🌷','🌸','🌺','🍀','🌿','🌵','🌴','🍁','🌾','💐','🌼','🪷','🍄','🎋','🌲','🍃','🌳','🪴']},
+    {name:'天气',icons:['☀️','🌙','⭐','🌈','☁️','⛅','🌧️','❄️','🌩️','🌤️','🌦️','💧','🔥','🌀','🌪️','☔','⚡','🌊','🌫️','☄️']}
+];
+
+function getIcons(){
+    return skinSets[currentSkin].icons;
+}
+
+function selectSkin(index,btn){
+    if(!unlockedSkins[index]){
+        // 尝试用金币解锁
+        if(coins>=3){
+            if(confirm('🔒 使用3个金币解锁「'+skinSets[index].name+'」皮肤？\n当前金币：'+coins)){
+                coins-=3;
+                unlockedSkins[index]=true;
+                currentSkin=index;
+                saveData();
+                coinDisplay.textContent=coins;
+                updateSkinButtons();
+                // 解锁后自动选中
+                document.querySelectorAll('.skin-btn').forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                btn.textContent=skinSets[index].name+' ✅';
+            }
+        }else{
+            alert('🔒 金币不足！需要3个金币解锁，当前金币：'+coins+'\n通关可获得金币哦~');
+        }
+        return;
+    }
+    currentSkin=index;
+    document.querySelectorAll('.skin-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    saveData();
+}
+
+function updateSkinButtons(){
+    let btns=document.querySelectorAll('.skin-btn');
+    btns.forEach((b,i)=>{
+        if(i===0){b.classList.add('active');b.classList.remove('locked');}
+        else if(unlockedSkins[i]){
+            b.classList.remove('locked');
+            b.textContent=skinSets[i].name.replace('(默认)','')+' ✅';
+        }
+        if(currentSkin===i){b.classList.add('active');}else{b.classList.remove('active');}
+    });
+}
+
+// ========== 音效系统 ==========
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type, duration, vol = 0.3) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+function sfxFlip() {
+    playTone(800, 'sine', 0.12, 0.15);
+    setTimeout(() => playTone(1200, 'sine', 0.10, 0.10), 60);
+}
+function sfxMatch() {
+    playTone(523, 'sine', 0.15, 0.2);
+    setTimeout(() => playTone(659, 'sine', 0.15, 0.2), 100);
+    setTimeout(() => playTone(784, 'sine', 0.20, 0.3), 200);
+}
+function sfxFail() {
+    playTone(300, 'triangle', 0.20, 0.15);
+    setTimeout(() => playTone(250, 'triangle', 0.25, 0.15), 120);
+}
+function sfxWin() {
+    const notes = [523, 587, 659, 698, 784, 880, 988, 1047];
+    notes.forEach((freq, i) => setTimeout(() => playTone(freq, 'sine', 0.3, 0.2), i * 100));
+}
+function sfxCoin() {
+    [1200,1400,1600].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.18,0.18),i*80));
+}
+
+// ========== 背景音乐 ==========
+let bgmInterval = null,currentBGM = 0,muted = false;
+const bgmMelodies = [
+    [{ freq: 523, dur: 0.4 },{ freq: 587, dur: 0.4 },{ freq: 659, dur: 0.4 },{ freq: 523, dur: 0.4 },{ freq: 659, dur: 0.4 },{ freq: 698, dur: 0.4 },{ freq: 784, dur: 0.8 },{ freq: 392, dur: 0.4 },{ freq: 440, dur: 0.4 },{ freq: 523, dur: 0.4 },{ freq: 440, dur: 0.4 },{ freq: 523, dur: 0.4 },{ freq: 587, dur: 0.4 },{ freq: 659, dur: 0.8 }],
+    [{ freq: 988, dur: 0.35 },{ freq: 880, dur: 0.35 },{ freq: 784, dur: 0.35 },{ freq: 988, dur: 0.35 },{ freq: 1175, dur: 0.35 },{ freq: 988, dur: 0.35 },{ freq: 880, dur: 0.7 },{ freq: 784, dur: 0.35 },{ freq: 659, dur: 0.35 },{ freq: 784, dur: 0.35 },{ freq: 880, dur: 0.35 },{ freq: 988, dur: 0.35 },{ freq: 784, dur: 0.35 },{ freq: 659, dur: 0.7 }],
+    [{ freq: 330, dur: 0.6 },{ freq: 392, dur: 0.6 },{ freq: 440, dur: 0.6 },{ freq: 523, dur: 0.6 },{ freq: 587, dur: 0.6 },{ freq: 523, dur: 0.6 },{ freq: 440, dur: 1.0 },{ freq: 392, dur: 0.6 },{ freq: 330, dur: 0.6 },{ freq: 440, dur: 0.6 },{ freq: 523, dur: 0.6 },{ freq: 587, dur: 0.6 },{ freq: 659, dur: 0.6 },{ freq: 523, dur: 1.0 }]
+];
+const bgmVolumes = [0.06, 0.05, 0.07],bgmIntervals = [500, 420, 650],bgmWaveTypes = ['sine', 'sine', 'triangle'];
+
+function startBGM() {
+    stopBGM();
+    if(muted)return;
+    const melody = bgmMelodies[currentBGM],vol = bgmVolumes[currentBGM],
+          interval = bgmIntervals[currentBGM],wave = bgmWaveTypes[currentBGM];
+    let idx = 0;
+    const playNext = () => {
+        if(muted)return;
+        const n = melody[idx];
+        playTone(n.freq, wave, n.dur * 0.8, vol);
+        idx = (idx + 1) % melody.length;
+    };
+    playNext();
+    bgmInterval = setInterval(playNext, interval);
+}
+function stopBGM() { if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; } }
+
+function selectBGM(index, btn) {
+    ensureAudio();currentBGM = index;
+    document.querySelectorAll('.bgm-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if(!muted)startBGM();
+}
+
+function toggleMute(){
+    muted=!muted;
+    let btn=document.getElementById('btnMute');
+    if(muted){stopBGM();btn.textContent='🔇 关闭';btn.classList.add('muted');}
+    else{startBGM();btn.textContent='🔊 开启';btn.classList.remove('muted');}
+}
+
+function ensureAudio() { if (audioCtx.state === 'suspended') audioCtx.resume(); }
+
+// ========== 游戏逻辑 ==========
+const homeBox=document.getElementById('homeBox'),rulesBox=document.getElementById('rulesBox'),
+      menuBox=document.getElementById('menuBox'),gameBox=document.getElementById('gameBox'),
+      cardBox=document.getElementById('cardBox'),sur=document.getElementById('sur'),
+      stepTxt=document.getElementById('step'),maxStepTxt=document.getElementById('maxStep'),
+      levelShow=document.getElementById('levelShow'),winPop=document.getElementById('winPop'),
+      failPop=document.getElementById('failPop'),rewardPop=document.getElementById('rewardPop'),
+      allStep=document.getElementById('allStep'),allMax=document.getElementById('allMax'),
+      winTitle=document.getElementById('winTitle'),coinMsg=document.getElementById('coinMsg'),
+      coinDisplay=document.getElementById('coinDisplay'),failMax=document.getElementById('failMax'),
+      rewardCoin=document.getElementById('rewardCoin');
+
+let col=4,row=3,openArr=[],match=0,step=0,maxStep=40,currentLevel=1;
+coinDisplay.textContent=coins;
+updateSkinButtons();
+
+function goRules(){
+    ensureAudio();homeBox.style.display='none';rulesBox.style.display='block';menuBox.style.display='none';startBGM();
+}
+function goMenu(){
+    rulesBox.style.display='none';menuBox.style.display='block';gameBox.style.display='none';winPop.style.display='none';failPop.style.display='none';
+}
+function goHome(){
+    stopBGM();homeBox.style.display='block';rulesBox.style.display='none';menuBox.style.display='none';gameBox.style.display='none';winPop.style.display='none';failPop.style.display='none';
+    coinDisplay.textContent=coins;updateSkinButtons();
+}
+
+function startGame(c,r,lvl,limit){
+    col=c;row=r;currentLevel=lvl;maxStep=limit;
+    menuBox.style.display='none';gameBox.style.display='block';winPop.style.display='none';failPop.style.display='none';
+    create();
+}
+
+function backToMenu(){stopBGM();menuBox.style.display='block';gameBox.style.display='none';}
+
+function create(){
+    cardBox.innerHTML='';openArr=[];match=0;step=0;
+    stepTxt.textContent=0;maxStepTxt.textContent=maxStep;levelShow.textContent=currentLevel;
+    let total=col*row,arr=[],icons=getIcons();
+    for(let i=0;i<total/2;i++){let s=icons[i];arr.push(s,s);}
+    arr.sort(()=>Math.random()-0.5);
+    cardBox.style.gridTemplateColumns=`repeat(${col},1fr)`;
+    sur.textContent=total/2;
+    arr.forEach(item=>{
+        let d=document.createElement('div');d.className='card';d.dataset.tag=item;
+        d.innerHTML=`<div class="front">?</div><div class="back">${item}</div>`;
+        d.onclick=click;cardBox.appendChild(d);
+    });
+}
+
+function click(e){
+    ensureAudio();
+    let d=e.target.closest('.card');
+    if(d.classList.contains('open')||openArr.length>=2)return;
+    d.classList.add('open');openArr.push(d);step++;
+    stepTxt.textContent=step;
+    sfxFlip();
+    // 检查超步数
+    if(step>maxStep && openArr.length<2){
+        setTimeout(showFail,400);return;
+    }
+    if(openArr.length===2){
+        let a=openArr[0],b=openArr[1];
+        if(a.dataset.tag===b.dataset.tag){
+            match++;sur.textContent=(col*row/2)-match;openArr=[];
+            sfxMatch();
+            if(match>=col*row/2){
+                // 通关
+                if(step<=maxStep){
+                    setTimeout(()=>{
+                        allStep.textContent=step;allMax.textContent=maxStep;
+                        coins++;coinDisplay.textContent=coins;saveData();
+                        coinMsg.textContent='🪙 +1 金币！';
+                        winTitle.textContent='🎉 恭喜通关！';
+                        winPop.style.display='flex';sfxWin();stopBGM();
+                        // 显示金币弹窗（不关闭通关弹窗）
+                        rewardCoin.textContent=coins;
+                        setTimeout(()=>{rewardPop.style.display='flex';sfxCoin();},800);
+                    },300);
+                }
+            }
+        }else{
+            sfxFail();
+            setTimeout(()=>{a.classList.remove('open');b.classList.remove('open');openArr=[];},600);
+            // 失败时也检查
+            if(step>=maxStep){setTimeout(showFail,650);}
+        }
+    }
+}
+
+function showFail(){
+    failMax.textContent=maxStep;failPop.style.display='flex';stopBGM();
+    sfxFail();sfxFail();
+}
+
+function closePop(){winPop.style.display='none';menuBox.style.display='block';gameBox.style.display='none';}
+function closeFailPop(){failPop.style.display='none';menuBox.style.display='block';gameBox.style.display='none';}
+function closeReward(){
+    rewardPop.style.display='none';
+    // 检查解锁
+    if(coins>=3){
+        let unlocked=false;
+        for(let i=1;i<unlockedSkins.length;i++){
+            if(!unlockedSkins[i]){unlockedSkins[i]=true;unlocked=true;saveData();updateSkinButtons();break;}
+        }
+    }
+    // 回到通关弹窗，让玩家选择再来一次/选难度/返回首页
+    winPop.style.display='flex';
+}
+function replay(){
+    winPop.style.display='none';failPop.style.display='none';gameBox.style.display='block';create();startBGM();
+}
+
+// 难度按钮事件
+document.querySelectorAll('.lvl-easy, .lvl-normal, .lvl-hard').forEach(b=>{
+    // 事件通过 onclick 属性处理
+});
+document.getElementById('back').onclick=()=>{menuBox.style.display='block';gameBox.style.display='none';}
+</script>
+</body>
+</html>
